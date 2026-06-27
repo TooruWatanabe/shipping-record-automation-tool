@@ -1,0 +1,592 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Shipping Record Automation Tool - Workflow</title>
+
+<style>
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    font-family: Arial, Helvetica, sans-serif;
+    background: #f4f7fb;
+    color: #1f2937;
+  }
+
+  .page {
+    width: 1600px;
+    margin: 0 auto;
+    background: white;
+    border: 1px solid #d1d5db;
+  }
+
+  .header {
+    background: linear-gradient(90deg, #062b63, #0b3f8a);
+    color: white;
+    text-align: center;
+    padding: 18px 24px;
+    font-size: 30px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+  }
+
+  .subtitle {
+    text-align: center;
+    font-size: 20px;
+    padding: 16px;
+    color: #111827;
+  }
+
+  .section {
+    margin: 20px 24px;
+    border: 1.5px solid #b6bec9;
+    border-radius: 8px;
+    padding: 38px 18px 20px;
+    position: relative;
+  }
+
+  .section.before {
+    background: #fafafa;
+  }
+
+  .section.after {
+    background: #f3fff5;
+    border-color: #9fd4aa;
+  }
+
+  .section-label {
+    position: absolute;
+    top: -16px;
+    left: 0;
+    padding: 8px 18px;
+    border-radius: 6px;
+    color: white;
+    font-weight: 700;
+    font-size: 21px;
+  }
+
+  .before .section-label {
+    background: #2d3748;
+  }
+
+  .after .section-label {
+    background: #137333;
+  }
+
+  .flow {
+    display: flex;
+    align-items: stretch;
+    gap: 18px;
+  }
+
+  .card {
+    flex: 1;
+    min-height: 235px;
+    background: white;
+    border: 1.5px solid #c1c7d0;
+    border-radius: 8px;
+    padding: 18px 14px;
+    text-align: center;
+    position: relative;
+  }
+
+  .after .card {
+    border-color: #8fc99a;
+  }
+
+  .number {
+    position: absolute;
+    top: 13px;
+    left: 13px;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    color: white;
+    font-weight: 700;
+    line-height: 26px;
+    font-size: 15px;
+  }
+
+  .before .number {
+    background: #374151;
+  }
+
+  .after .number {
+    background: #137333;
+  }
+
+  .icon {
+    font-size: 55px;
+    margin-top: 38px;
+    margin-bottom: 18px;
+  }
+
+  .card-title {
+    font-weight: 700;
+    font-size: 16px;
+    margin-bottom: 14px;
+  }
+
+  .card-text {
+    font-size: 14px;
+    line-height: 1.4;
+  }
+
+  .arrow {
+    width: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #1f2937;
+    font-size: 34px;
+    font-weight: 700;
+  }
+
+  .after .arrow {
+    color: #137333;
+  }
+
+  .time-card {
+    width: 190px;
+    flex: none;
+    border-radius: 8px;
+    padding: 18px 16px;
+    text-align: center;
+  }
+
+  .before .time-card {
+    border: 1.5px solid #f3a6a6;
+    background: #fff6f6;
+    color: #991b1b;
+  }
+
+  .after .time-card {
+    border: 1.5px solid #8fc99a;
+    background: #f6fff7;
+    color: #14532d;
+  }
+
+  .time-title {
+    font-size: 17px;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+
+  .time-main {
+    font-size: 40px;
+    font-weight: 800;
+    margin: 10px 0;
+  }
+
+  .time-main span {
+    font-size: 20px;
+  }
+
+  .time-list {
+    text-align: left;
+    color: #111827;
+    font-size: 13px;
+    line-height: 1.8;
+    margin-top: 12px;
+  }
+
+  .time-note {
+    margin-top: 16px;
+    padding-top: 12px;
+    border-top: 1px solid #f0b8b8;
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  .timeline {
+    display: flex;
+    margin-top: 16px;
+    padding: 0 215px 0 35px;
+    font-size: 17px;
+    font-weight: 700;
+    text-align: center;
+  }
+
+  .timeline div {
+    border-top: 1px dashed #555;
+    padding-top: 8px;
+  }
+
+  .t1 { flex: 2; }
+  .t2 { flex: 3; }
+  .t3 { flex: 1; }
+
+  .summary {
+    display: grid;
+    grid-template-columns: 1.4fr 0.9fr 1.4fr;
+    gap: 14px;
+    margin: 22px 24px 18px;
+  }
+
+  .summary-box {
+    border: 1.5px solid #9bc2f0;
+    border-radius: 8px;
+    background: #f8fbff;
+    padding: 22px 26px;
+    position: relative;
+    min-height: 145px;
+  }
+
+  .box-label {
+    position: absolute;
+    top: 0;
+    left: 12px;
+    transform: translateY(-50%);
+    background: #062b63;
+    color: white;
+    font-weight: 700;
+    padding: 6px 24px;
+    border-radius: 4px;
+    font-size: 16px;
+  }
+
+  .comparison {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 44px;
+    height: 100%;
+  }
+
+  .big-before {
+    color: #b91c1c;
+    font-size: 42px;
+    font-weight: 800;
+  }
+
+  .big-after {
+    color: #15803d;
+    font-size: 42px;
+    font-weight: 800;
+  }
+
+  .label-small {
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+
+  .big-arrow {
+    font-size: 58px;
+    color: #cbd5e1;
+  }
+
+  .reduction {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 26px;
+    height: 100%;
+  }
+
+  .donut {
+    width: 105px;
+    height: 105px;
+    border-radius: 50%;
+    background:
+      conic-gradient(#11998e 0 85%, #dbeafe 85% 100%);
+    position: relative;
+  }
+
+  .donut::after {
+    content: "85%";
+    position: absolute;
+    inset: 18px;
+    border-radius: 50%;
+    background: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #0b4da2;
+    font-size: 27px;
+    font-weight: 800;
+  }
+
+  .reduction-text {
+    font-size: 18px;
+    font-weight: 700;
+  }
+
+  .reduction-text strong {
+    display: block;
+    font-size: 44px;
+    color: #0b4da2;
+    margin: 8px 0;
+  }
+
+  .benefits {
+    list-style: none;
+    margin: 12px 0 0;
+    padding: 0;
+    font-size: 15px;
+    line-height: 1.9;
+  }
+
+  .benefits li::before {
+    content: "✓";
+    background: #0b4da2;
+    color: white;
+    border-radius: 50%;
+    display: inline-block;
+    width: 21px;
+    height: 21px;
+    text-align: center;
+    line-height: 21px;
+    margin-right: 10px;
+    font-weight: 700;
+  }
+
+  .footer {
+    background: linear-gradient(90deg, #062b63, #0b3f8a);
+    color: white;
+    text-align: center;
+    padding: 14px;
+    font-size: 18px;
+    font-weight: 700;
+  }
+
+  .download-area {
+    text-align: center;
+    margin: 20px;
+  }
+
+  button {
+    background: #0b4da2;
+    color: white;
+    border: none;
+    padding: 12px 22px;
+    border-radius: 6px;
+    font-size: 16px;
+    cursor: pointer;
+  }
+
+  button:hover {
+    background: #083b7a;
+  }
+</style>
+</head>
+
+<body>
+
+<div class="download-area">
+  <button onclick="window.print()">Print / Save as PDF</button>
+</div>
+
+<div class="page" id="workflow">
+
+  <div class="header">
+    📋 Shipping Record Automation Tool - Workflow
+  </div>
+
+  <div class="subtitle">
+    This tool automates searching, downloading, merging, and aggregating shipment records from an internal web system.
+  </div>
+
+  <section class="section before">
+    <div class="section-label">BEFORE (Manual Process)</div>
+
+    <div class="flow">
+      <div class="card">
+        <div class="number">1</div>
+        <div class="card-title">Search by Year</div>
+        <div class="icon">🖥️🔍</div>
+        <div class="card-text">Open internal system and set search conditions for each year</div>
+      </div>
+
+      <div class="arrow">▶</div>
+
+      <div class="card">
+        <div class="number">2</div>
+        <div class="card-title">Download Excel</div>
+        <div class="icon">📄⬇️</div>
+        <div class="card-text">Download one Excel file for each year</div>
+      </div>
+
+      <div class="arrow">▶</div>
+
+      <div class="card">
+        <div class="number">3</div>
+        <div class="card-title">Repeat for Multiple Years</div>
+        <div class="icon">🗓️</div>
+        <div class="card-text">Repeat search and download steps for 10 years</div>
+      </div>
+
+      <div class="arrow">▶</div>
+
+      <div class="card">
+        <div class="number">4</div>
+        <div class="card-title">Merge Excel Files</div>
+        <div class="icon">📑➡️📄</div>
+        <div class="card-text">Manually open and merge 10 Excel files into one</div>
+      </div>
+
+      <div class="arrow">▶</div>
+
+      <div class="card">
+        <div class="number">5</div>
+        <div class="card-title">Data Aggregation</div>
+        <div class="icon">📊</div>
+        <div class="card-text">Create pivot tables and aggregate data manually</div>
+      </div>
+
+      <div class="arrow">▶</div>
+
+      <div class="card">
+        <div class="number">6</div>
+        <div class="card-title">Output / Analysis</div>
+        <div class="icon">📄</div>
+        <div class="card-text">Save the result and use it for analysis</div>
+      </div>
+
+      <div class="time-card">
+        <div class="time-title">Total Time</div>
+        <div class="time-main">20 <span>min</span></div>
+        <div class="time-list">
+          • Search & Download: <b>4 min</b><br>
+          • Merge 10 Excel Files: <b>13 min</b><br>
+          • Aggregation: <b>3 min</b>
+        </div>
+        <div class="time-note">
+          Time-consuming,<br>repetitive, and error-prone
+        </div>
+      </div>
+    </div>
+
+    <div class="timeline">
+      <div class="t1">4 min<br><small>Search & Download</small></div>
+      <div class="t2">13 min<br><small>Merge 10 Excel Files</small></div>
+      <div class="t3">3 min<br><small>Aggregation</small></div>
+    </div>
+  </section>
+
+  <section class="section after">
+    <div class="section-label">AFTER (Automated Process)</div>
+
+    <div class="flow">
+      <div class="card">
+        <div class="number">1</div>
+        <div class="card-title">Input Conditions</div>
+        <div class="icon">⌨️</div>
+        <div class="card-text">Enter start year, end year, country code, and customer code</div>
+      </div>
+
+      <div class="arrow">▶</div>
+
+      <div class="card">
+        <div class="number">2</div>
+        <div class="card-title">Automated Extraction</div>
+        <div class="icon">🤖🌐</div>
+        <div class="card-text">The tool automatically searches and downloads Excel files for all years</div>
+      </div>
+
+      <div class="arrow">▶</div>
+
+      <div class="card">
+        <div class="number">3</div>
+        <div class="card-title">Auto Processing</div>
+        <div class="icon">📄⚙️</div>
+        <div class="card-text">Automatically organize, rename, and read Excel files</div>
+      </div>
+
+      <div class="arrow">▶</div>
+
+      <div class="card">
+        <div class="number">4</div>
+        <div class="card-title">Automatic Aggregation</div>
+        <div class="icon">🗄️📊</div>
+        <div class="card-text">Automatically merge and aggregate by Model, Code</div>
+      </div>
+
+      <div class="arrow">▶</div>
+
+      <div class="card">
+        <div class="number">5</div>
+        <div class="card-title">Output CSV</div>
+        <div class="icon">📄</div>
+        <div class="card-text">Generate model_summary.csv for analysis</div>
+      </div>
+
+      <div class="time-card">
+        <div class="time-title">Total Time</div>
+        <div class="time-main">3 <span>min</span></div>
+        <div class="time-list">
+          • Execute the tool<br>
+          • Check the output
+        </div>
+        <div class="time-note" style="border-top-color:#9fd4aa;">
+          Fast, accurate,<br>and consistent
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="summary">
+    <div class="summary-box">
+      <div class="box-label">Comparison</div>
+      <div class="comparison">
+        <div>
+          <div class="label-small" style="color:#b91c1c;">Before</div>
+          <div class="big-before">20 <span style="font-size:22px;">min</span></div>
+        </div>
+        <div class="big-arrow">➡</div>
+        <div>
+          <div class="label-small" style="color:#15803d;">After</div>
+          <div class="big-after">3 <span style="font-size:22px;">min</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="summary-box">
+      <div class="box-label">Time Reduction</div>
+      <div class="reduction">
+        <div class="donut"></div>
+        <div class="reduction-text">
+          Time Reduced by
+          <strong>85%</strong>
+          17 min saved
+        </div>
+      </div>
+    </div>
+
+    <div class="summary-box">
+      <div class="box-label">Key Benefits</div>
+      <ul class="benefits">
+        <li>Eliminates repetitive manual work</li>
+        <li>Reduces processing time by 85%</li>
+        <li>Improves data accuracy and consistency</li>
+        <li>Provides standardized output for analysis</li>
+        <li>Executable tool can be used without Python</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="footer">
+    Shipping Record Automation Tool &nbsp; | &nbsp; Automate. Save Time. Drive Value.
+  </div>
+
+</div>
+
+<script>
+  // Optional: hide print button when printing
+  window.addEventListener("beforeprint", () => {
+    document.querySelector(".download-area").style.display = "none";
+  });
+
+  window.addEventListener("afterprint", () => {
+    document.querySelector(".download-area").style.display = "block";
+  });
+</script>
+
+</body>
+</html>
+```
